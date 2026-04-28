@@ -1,27 +1,21 @@
 (() => {
   const STORAGE_KEY = 'vehicle-profit-calc.history.v1';
 
-  const COST_FIELDS = [
-    { id: 'vehicle', label: '車両代' },
-    { id: 'vehicleTax', label: '車両代消費税' },
-    { id: 'auctionFee', label: '落札手数料' },
-    { id: 'auctionFeeTax', label: '落札手数料消費税' },
-    { id: 'transport', label: '陸送費' },
-    { id: 'transportTax', label: '陸送費消費税' },
-  ];
-
   const TAX_RATE = 0.1;
-  const AUTO_TAX_PAIRS = [
-    { source: 'vehicle', tax: 'vehicleTax' },
-    { source: 'auctionFee', tax: 'auctionFeeTax' },
-    { source: 'transport', tax: 'transportTax' },
+
+  const COST_FIELDS = [
+    { id: 'vehicle', taxDisplay: 'vehicleTax' },
+    { id: 'auctionFee', taxDisplay: 'auctionFeeTax' },
+    { id: 'transport', taxDisplay: 'transportTax' },
   ];
 
-  const PART_FIELDS = ['part1', 'part2', 'part3', 'part4', 'part5'];
-
-  const LEGACY_KEY_MAP = {
-    transportFee: 'transportTax',
-  };
+  const PART_FIELDS = [
+    { id: 'part1', taxDisplay: 'part1Tax' },
+    { id: 'part2', taxDisplay: 'part2Tax' },
+    { id: 'part3', taxDisplay: 'part3Tax' },
+    { id: 'part4', taxDisplay: 'part4Tax' },
+    { id: 'part5', taxDisplay: 'part5Tax' },
+  ];
 
   const $ = (id) => document.getElementById(id);
 
@@ -55,17 +49,21 @@
 
   const collectInputs = () => {
     const costs = {};
+    const costTaxes = {};
     let costTotal = 0;
     for (const f of COST_FIELDS) {
-      const v = parseNumberInput($(f.id).value);
-      costs[f.id] = v;
-      costTotal += v;
+      const base = parseNumberInput($(f.id).value);
+      const tax = Math.round(base * TAX_RATE);
+      costs[f.id] = base;
+      costTaxes[f.id] = tax;
+      costTotal += base + tax;
     }
 
     const partsEnabled = $('partsToggle').checked;
-    const parts = PART_FIELDS.map((id) => parseNumberInput($(id).value));
+    const parts = PART_FIELDS.map((f) => parseNumberInput($(f.id).value));
+    const partTaxes = parts.map((b) => Math.round(b * TAX_RATE));
     const partsBase = parts.reduce((a, b) => a + b, 0);
-    const partsTax = Math.round(partsBase * TAX_RATE);
+    const partsTax = partTaxes.reduce((a, b) => a + b, 0);
     const partsTotal = partsBase + partsTax;
     if (partsEnabled) costTotal += partsTotal;
 
@@ -75,31 +73,32 @@
 
     return {
       costs,
+      costTaxes,
       costTotal,
       salePrice,
       profit,
       margin,
       partsEnabled,
       parts,
+      partTaxes,
       partsBase,
       partsTax,
       partsTotal,
     };
   };
 
-  const recomputeAutoTaxes = () => {
-    for (const { source, tax } of AUTO_TAX_PAIRS) {
-      const base = parseNumberInput($(source).value);
-      const taxValue = Math.round(base * TAX_RATE);
-      $(tax).value = taxValue ? formatWithCommas(String(taxValue)) : '';
-    }
-  };
-
   const renderResult = () => {
-    recomputeAutoTaxes();
-    const { costTotal, profit, margin, partsTax, partsTotal } = collectInputs();
+    const data = collectInputs();
+    const { costTaxes, costTotal, profit, margin, partTaxes, partsTotal } = data;
+
+    for (const f of COST_FIELDS) {
+      $(f.taxDisplay).textContent = yen(costTaxes[f.id] || 0);
+    }
+    PART_FIELDS.forEach((f, i) => {
+      $(f.taxDisplay).textContent = yen(partTaxes[i] || 0);
+    });
+
     $('costTotal').textContent = yen(costTotal);
-    $('partsTax').textContent = yen(partsTax);
     $('partsTotal').textContent = yen(partsTotal);
 
     const profitEl = $('profit');
@@ -207,25 +206,18 @@
   };
 
   const loadEntry = (entry) => {
-    const costs = { ...(entry.costs || {}) };
-    for (const [legacy, current] of Object.entries(LEGACY_KEY_MAP)) {
-      if (costs[legacy] != null && costs[current] == null) {
-        costs[current] = costs[legacy];
-      }
-    }
+    const costs = entry.costs || {};
     for (const f of COST_FIELDS) {
-      const el = $(f.id);
-      if (el.readOnly) continue;
       const v = costs[f.id] ?? 0;
-      el.value = v ? formatWithCommas(String(v)) : '';
+      $(f.id).value = v ? formatWithCommas(String(v)) : '';
     }
     $('salePrice').value = entry.salePrice ? formatWithCommas(String(entry.salePrice)) : '';
     $('memo').value = entry.memo || '';
 
     const parts = Array.isArray(entry.parts) ? entry.parts : [];
-    PART_FIELDS.forEach((id, i) => {
+    PART_FIELDS.forEach((f, i) => {
       const v = parts[i] ?? 0;
-      $(id).value = v ? formatWithCommas(String(v)) : '';
+      $(f.id).value = v ? formatWithCommas(String(v)) : '';
     });
     const open = !!entry.partsEnabled || parts.some((v) => v > 0);
     setPartsOpen(open);
@@ -283,7 +275,7 @@
 
   const clearForm = () => {
     for (const f of COST_FIELDS) $(f.id).value = '';
-    for (const id of PART_FIELDS) $(id).value = '';
+    for (const f of PART_FIELDS) $(f.id).value = '';
     $('salePrice').value = '';
     $('memo').value = '';
     setPartsOpen(false);
@@ -354,7 +346,11 @@
   };
 
   const wireInputs = () => {
-    const numericIds = [...COST_FIELDS.map((f) => f.id), ...PART_FIELDS, 'salePrice'];
+    const numericIds = [
+      ...COST_FIELDS.map((f) => f.id),
+      ...PART_FIELDS.map((f) => f.id),
+      'salePrice',
+    ];
     for (const id of numericIds) {
       const el = $(id);
       if (el.readOnly) continue;

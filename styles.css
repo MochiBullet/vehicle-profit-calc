@@ -111,16 +111,26 @@ body {
   letter-spacing: 0;
 }
 
-.field--auto input[readonly] {
-  background: rgba(45, 212, 191, 0.04);
-  border-style: dashed;
+.field__tax-line {
+  margin-top: 5px;
+  padding-right: 4px;
+  font-size: 11px;
   color: var(--accent);
-  cursor: default;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
-.field--auto input[readonly]:focus {
-  border-color: var(--border);
-  box-shadow: none;
+.field__tax-line span:first-of-type {
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.field__tax-hint {
+  color: var(--secondary);
+  margin-left: 4px;
+  font-weight: 400;
+  font-size: 10px;
 }
 
 .field__input-wrap {
