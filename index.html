@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260428b" />
+  <link rel="stylesheet" href="styles.css?v=20260428c" />
 </head>
 <body>
   <header class="hero">
@@ -75,6 +75,66 @@
     </section>
 
     <section class="card">
+      <label class="toggle" for="partsToggle">
+        <input type="checkbox" id="partsToggle" class="toggle__input" />
+        <span class="toggle__box" aria-hidden="true"></span>
+        <span class="toggle__text">部品代を追加する <span class="toggle__hint">（任意・5枠）</span></span>
+      </label>
+      <div class="parts" id="partsSection" hidden>
+        <p class="parts__hint">税別金額を入力（消費税 10% 自動加算）</p>
+
+        <label class="field">
+          <span class="field__label">部品 1</span>
+          <div class="field__input-wrap">
+            <input type="text" inputmode="decimal" id="part1" data-part autocomplete="off" placeholder="0" />
+            <span class="field__suffix">円</span>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field__label">部品 2</span>
+          <div class="field__input-wrap">
+            <input type="text" inputmode="decimal" id="part2" data-part autocomplete="off" placeholder="0" />
+            <span class="field__suffix">円</span>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field__label">部品 3</span>
+          <div class="field__input-wrap">
+            <input type="text" inputmode="decimal" id="part3" data-part autocomplete="off" placeholder="0" />
+            <span class="field__suffix">円</span>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field__label">部品 4</span>
+          <div class="field__input-wrap">
+            <input type="text" inputmode="decimal" id="part4" data-part autocomplete="off" placeholder="0" />
+            <span class="field__suffix">円</span>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field__label">部品 5</span>
+          <div class="field__input-wrap">
+            <input type="text" inputmode="decimal" id="part5" data-part autocomplete="off" placeholder="0" />
+            <span class="field__suffix">円</span>
+          </div>
+        </label>
+
+        <div class="subtotal subtotal--inner">
+          <span class="subtotal__label">部品 消費税（自動）</span>
+          <span class="subtotal__value subtotal__value--small" id="partsTax">¥0</span>
+        </div>
+        <div class="subtotal">
+          <span class="subtotal__label">部品 税込合計</span>
+          <span class="subtotal__value" id="partsTotal">¥0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
       <h2 class="card__title">売上</h2>
       <label class="field">
         <span class="field__label">販売価格</span>
@@ -132,6 +192,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="app.js?v=20260428b"></script>
+  <script src="app.js?v=20260428c"></script>
 </body>
 </html>

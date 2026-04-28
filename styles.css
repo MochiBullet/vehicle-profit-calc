@@ -173,6 +173,12 @@ body {
   align-items: baseline;
 }
 
+.subtotal--inner {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0;
+}
+
 .subtotal__label {
   color: var(--secondary);
   font-size: 13px;
@@ -183,6 +189,98 @@ body {
   font-weight: 700;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
+}
+
+.subtotal__value--small {
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+  user-select: none;
+}
+
+.toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle__box {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  position: relative;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.toggle__box::after {
+  content: "";
+  position: absolute;
+  inset: 3px 6px;
+  border-right: 2px solid #001613;
+  border-bottom: 2px solid #001613;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.12s ease-out;
+  transform-origin: center;
+}
+
+.toggle__input:checked ~ .toggle__box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.toggle__input:checked ~ .toggle__box::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.toggle__input:focus-visible ~ .toggle__box {
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25);
+}
+
+.toggle__text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.toggle__hint {
+  color: var(--secondary);
+  font-weight: 400;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.parts {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  animation: parts-slide 0.18s ease-out;
+}
+
+.parts[hidden] {
+  display: none;
+}
+
+.parts__hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+@keyframes parts-slide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .result {
