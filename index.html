@@ -28,10 +28,10 @@
         </div>
       </label>
 
-      <label class="field">
-        <span class="field__label">車両代 消費税</span>
+      <label class="field field--auto">
+        <span class="field__label">車両代 消費税 <span class="field__hint">（自動 10%）</span></span>
         <div class="field__input-wrap">
-          <input type="text" inputmode="decimal" id="vehicleTax" data-cost autocomplete="off" placeholder="0" />
+          <input type="text" inputmode="decimal" id="vehicleTax" data-cost data-auto-tax-of="vehicle" readonly tabindex="-1" autocomplete="off" placeholder="0" />
           <span class="field__suffix">円</span>
         </div>
       </label>
@@ -44,10 +44,10 @@
         </div>
       </label>
 
-      <label class="field">
-        <span class="field__label">落札手数料 消費税</span>
+      <label class="field field--auto">
+        <span class="field__label">落札手数料 消費税 <span class="field__hint">（自動 10%）</span></span>
         <div class="field__input-wrap">
-          <input type="text" inputmode="decimal" id="auctionFeeTax" data-cost autocomplete="off" placeholder="0" />
+          <input type="text" inputmode="decimal" id="auctionFeeTax" data-cost data-auto-tax-of="auctionFee" readonly tabindex="-1" autocomplete="off" placeholder="0" />
           <span class="field__suffix">円</span>
         </div>
       </label>
@@ -60,10 +60,10 @@
         </div>
       </label>
 
-      <label class="field">
-        <span class="field__label">陸送費 手数料</span>
+      <label class="field field--auto">
+        <span class="field__label">陸送費 消費税 <span class="field__hint">（自動 10%）</span></span>
         <div class="field__input-wrap">
-          <input type="text" inputmode="decimal" id="transportFee" data-cost autocomplete="off" placeholder="0" />
+          <input type="text" inputmode="decimal" id="transportTax" data-cost data-auto-tax-of="transport" readonly tabindex="-1" autocomplete="off" placeholder="0" />
           <span class="field__suffix">円</span>
         </div>
       </label>

@@ -7,8 +7,19 @@
     { id: 'auctionFee', label: '落札手数料' },
     { id: 'auctionFeeTax', label: '落札手数料消費税' },
     { id: 'transport', label: '陸送費' },
-    { id: 'transportFee', label: '陸送費手数料' },
+    { id: 'transportTax', label: '陸送費消費税' },
   ];
+
+  const TAX_RATE = 0.1;
+  const AUTO_TAX_PAIRS = [
+    { source: 'vehicle', tax: 'vehicleTax' },
+    { source: 'auctionFee', tax: 'auctionFeeTax' },
+    { source: 'transport', tax: 'transportTax' },
+  ];
+
+  const LEGACY_KEY_MAP = {
+    transportFee: 'transportTax',
+  };
 
   const $ = (id) => document.getElementById(id);
 
@@ -54,7 +65,16 @@
     return { costs, costTotal, salePrice, profit, margin };
   };
 
+  const recomputeAutoTaxes = () => {
+    for (const { source, tax } of AUTO_TAX_PAIRS) {
+      const base = parseNumberInput($(source).value);
+      const taxValue = Math.round(base * TAX_RATE);
+      $(tax).value = taxValue ? formatWithCommas(String(taxValue)) : '';
+    }
+  };
+
   const renderResult = () => {
+    recomputeAutoTaxes();
     const { costTotal, profit, margin } = collectInputs();
     $('costTotal').textContent = yen(costTotal);
 
@@ -163,9 +183,17 @@
   };
 
   const loadEntry = (entry) => {
+    const costs = { ...(entry.costs || {}) };
+    for (const [legacy, current] of Object.entries(LEGACY_KEY_MAP)) {
+      if (costs[legacy] != null && costs[current] == null) {
+        costs[current] = costs[legacy];
+      }
+    }
     for (const f of COST_FIELDS) {
-      const v = entry.costs?.[f.id] ?? 0;
-      $(f.id).value = v ? formatWithCommas(String(v)) : '';
+      const el = $(f.id);
+      if (el.readOnly) continue;
+      const v = costs[f.id] ?? 0;
+      el.value = v ? formatWithCommas(String(v)) : '';
     }
     $('salePrice').value = entry.salePrice ? formatWithCommas(String(entry.salePrice)) : '';
     $('memo').value = entry.memo || '';
@@ -280,6 +308,7 @@
     const numericIds = [...COST_FIELDS.map((f) => f.id), 'salePrice'];
     for (const id of numericIds) {
       const el = $(id);
+      if (el.readOnly) continue;
       el.addEventListener('input', (e) => {
         const target = e.target;
         const before = target.value;

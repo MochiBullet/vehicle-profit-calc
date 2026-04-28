@@ -104,6 +104,25 @@ body {
   margin-bottom: 6px;
 }
 
+.field__hint {
+  color: var(--accent);
+  font-size: 11px;
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+
+.field--auto input[readonly] {
+  background: rgba(45, 212, 191, 0.04);
+  border-style: dashed;
+  color: var(--accent);
+  cursor: default;
+}
+
+.field--auto input[readonly]:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
 .field__input-wrap {
   position: relative;
   display: flex;
