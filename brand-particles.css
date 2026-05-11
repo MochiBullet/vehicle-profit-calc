@@ -2,12 +2,14 @@
  *
  * 既存コンテンツの z-index を一切触らずに canvas をコンテンツ下に置くため、
  * body をスタッキングコンテキストに、canvas を z:-1 で配置する方式。
+ * 既存 body bg は !important で透明化し、html に黒背景を貼る。
  */
-html, body {
-  background: #000;
+html {
+  background: #000 !important;
 }
 
 body {
+  background: transparent !important;
   position: relative;
   z-index: 0;
 }
