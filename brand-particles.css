@@ -1,0 +1,22 @@
+/* mochibullet ブランド公式パーティクル背景 - 共通配置スタイル
+ *
+ * 既存コンテンツの z-index を一切触らずに canvas をコンテンツ下に置くため、
+ * body をスタッキングコンテキストに、canvas を z:-1 で配置する方式。
+ */
+html, body {
+  background: #000;
+}
+
+body {
+  position: relative;
+  z-index: 0;
+}
+
+.brand-particle-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
