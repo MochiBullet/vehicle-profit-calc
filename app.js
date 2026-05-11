@@ -9,6 +9,45 @@
     { id: 'transport', taxDisplay: 'transportTax' },
   ];
 
+  /**
+   * 業者 × 排気量 → 陸送費（税抜）
+   *   Y: ~125=10,400 / 126-400=11,600 / 401以上=13,900
+   *   K: ~125= 6,300 / 126-400= 7,000 / 401以上= 8,400
+   */
+  const TRANSPORT_TABLE = {
+    Y: { 125: 10400, 400: 11600, 401: 13900 },
+    K: { 125: 6300, 400: 7000, 401: 8400 },
+  };
+
+  /**
+   * 車両代 → 落札手数料（税抜）
+   *   5万円未満:  4,000
+   *   20万円未満: 6,000
+   *   50万円未満: 8,000
+   *   80万円未満:10,000
+   *   80万以上:  12,000
+   */
+  const computeAuctionFee = (vehiclePrice) => {
+    if (vehiclePrice <= 0) return 0;
+    if (vehiclePrice < 50000) return 4000;
+    if (vehiclePrice < 200000) return 6000;
+    if (vehiclePrice < 500000) return 8000;
+    if (vehiclePrice < 800000) return 10000;
+    return 12000;
+  };
+
+  const getRadio = (name) => {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  };
+  const setRadio = (name, value) => {
+    const el = document.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (el) el.checked = true;
+  };
+
+  // 手動編集フラグ: ユーザーが当該フィールドを直接編集したら自動上書きを止める
+  const manualOverride = { transport: false, auctionFee: false };
+
   const PART_FIELDS = [
     { id: 'part1', taxDisplay: 'part1Tax' },
     { id: 'part2', taxDisplay: 'part2Tax' },
@@ -214,6 +253,19 @@
     $('salePrice').value = entry.salePrice ? formatWithCommas(String(entry.salePrice)) : '';
     $('memo').value = entry.memo || '';
 
+    // 業者・排気量の復元（古い履歴に無ければ未選択のまま）
+    document.querySelectorAll('input[name="vendor"], input[name="cc"]').forEach((r) => {
+      r.checked = false;
+    });
+    if (entry.vendor) setRadio('vendor', entry.vendor);
+    if (entry.displacement) setRadio('cc', String(entry.displacement));
+
+    // 保存値をそのまま正とするため、手動上書き扱いにして自動再計算しない
+    manualOverride.transport = costs.transport > 0;
+    manualOverride.auctionFee = costs.auctionFee > 0;
+    updateAutoHint('transport', !manualOverride.transport);
+    updateAutoHint('auctionFee', !manualOverride.auctionFee);
+
     const parts = Array.isArray(entry.parts) ? entry.parts : [];
     PART_FIELDS.forEach((f, i) => {
       const v = parts[i] ?? 0;
@@ -255,6 +307,8 @@
       id: 'e_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       savedAt: new Date().toISOString(),
       memo,
+      vendor: getRadio('vendor'),
+      displacement: getRadio('cc'),
       costs,
       costTotal,
       salePrice,
@@ -279,6 +333,14 @@
     $('salePrice').value = '';
     $('memo').value = '';
     setPartsOpen(false);
+    document.querySelectorAll('input[name="vendor"], input[name="cc"]').forEach((r) => {
+      r.checked = false;
+    });
+    manualOverride.transport = false;
+    manualOverride.auctionFee = false;
+    updateAutoHint('transport', true);
+    updateAutoHint('auctionFee', true);
+    renderResult();
   };
 
   const clearAllHistory = () => {
@@ -365,6 +427,15 @@
           const newCaret = Math.max(0, caret + diff);
           try { target.setSelectionRange(newCaret, newCaret); } catch {}
         }
+        // 自動入力フィールドが直接編集されたら手動扱いに
+        if (e.isTrusted && (id === 'transport' || id === 'auctionFee')) {
+          manualOverride[id] = true;
+          updateAutoHint(id, false);
+        }
+        // 車両代を編集したら落札手数料を自動再計算
+        if (e.isTrusted && id === 'vehicle') {
+          autofillAuctionFee();
+        }
         renderResult();
       });
       el.addEventListener('blur', (e) => {
@@ -373,12 +444,60 @@
         renderResult();
       });
     }
+
+    // 業者・排気量の radio 変更で陸送費を自動入力（手動上書きをリセット）
+    document.querySelectorAll('input[name="vendor"], input[name="cc"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        manualOverride.transport = false;
+        autofillTransport(true);
+      });
+    });
   };
 
   const setPartsOpen = (open) => {
     $('partsToggle').checked = open;
     $('partsSection').hidden = !open;
     renderResult();
+  };
+
+  /** 業者+排気量を見て陸送費を自動入力。手動上書き中はスキップ。 */
+  const autofillTransport = (force = false) => {
+    if (!force && manualOverride.transport) return;
+    const vendor = getRadio('vendor');
+    const cc = getRadio('cc');
+    if (!vendor || !cc) return;
+    const amount = TRANSPORT_TABLE[vendor]?.[cc];
+    if (typeof amount !== 'number') return;
+    $('transport').value = formatWithCommas(String(amount));
+    manualOverride.transport = false;
+    updateAutoHint('transport', true);
+    renderResult();
+  };
+
+  /** 車両代を見て落札手数料を自動入力。手動上書き中はスキップ。 */
+  const autofillAuctionFee = (force = false) => {
+    if (!force && manualOverride.auctionFee) return;
+    const price = parseNumberInput($('vehicle').value);
+    if (price <= 0) {
+      $('auctionFee').value = '';
+      manualOverride.auctionFee = false;
+      updateAutoHint('auctionFee', true);
+      renderResult();
+      return;
+    }
+    const fee = computeAuctionFee(price);
+    $('auctionFee').value = formatWithCommas(String(fee));
+    manualOverride.auctionFee = false;
+    updateAutoHint('auctionFee', true);
+    renderResult();
+  };
+
+  const updateAutoHint = (field, isAuto) => {
+    const hint = $(`${field}Hint`);
+    if (!hint) return;
+    hint.textContent = isAuto ? '（自動）' : '（手動）';
+    hint.classList.toggle('field__hint--auto', isAuto);
+    hint.classList.toggle('field__hint--manual', !isAuto);
   };
 
   const wireButtons = () => {
@@ -401,6 +520,8 @@
     $('year').textContent = new Date().getFullYear();
     wireInputs();
     wireButtons();
+    updateAutoHint('transport', true);
+    updateAutoHint('auctionFee', true);
     renderResult();
     renderHistory();
   };

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260428d" />
+  <link rel="stylesheet" href="styles.css?v=20260511a" />
 </head>
 <body>
   <header class="hero">
@@ -20,6 +20,28 @@
     <section class="card">
       <h2 class="card__title">仕入原価</h2>
 
+      <div class="field">
+        <span class="field__label">業者</span>
+        <div class="seg" role="radiogroup" aria-label="業者">
+          <input type="radio" name="vendor" id="vendorY" value="Y" />
+          <label for="vendorY">Y</label>
+          <input type="radio" name="vendor" id="vendorK" value="K" />
+          <label for="vendorK">K</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">排気量</span>
+        <div class="seg" role="radiogroup" aria-label="排気量">
+          <input type="radio" name="cc" id="cc125" value="125" />
+          <label for="cc125">〜125cc</label>
+          <input type="radio" name="cc" id="cc400" value="400" />
+          <label for="cc400">126-400cc</label>
+          <input type="radio" name="cc" id="cc401" value="401" />
+          <label for="cc401">401cc以上</label>
+        </div>
+      </div>
+
       <label class="field">
         <span class="field__label">車両代</span>
         <div class="field__input-wrap">
@@ -30,7 +52,7 @@
       </label>
 
       <label class="field">
-        <span class="field__label">落札手数料</span>
+        <span class="field__label">落札手数料 <span class="field__hint" id="auctionFeeHint">（自動）</span></span>
         <div class="field__input-wrap">
           <input type="text" inputmode="decimal" id="auctionFee" data-cost autocomplete="off" placeholder="0" />
           <span class="field__suffix">円</span>
@@ -39,7 +61,7 @@
       </label>
 
       <label class="field">
-        <span class="field__label">陸送費</span>
+        <span class="field__label">陸送費 <span class="field__hint" id="transportHint">（自動）</span></span>
         <div class="field__input-wrap">
           <input type="text" inputmode="decimal" id="transport" data-cost autocomplete="off" placeholder="0" />
           <span class="field__suffix">円</span>
@@ -172,6 +194,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="app.js?v=20260428d"></script>
+  <script src="app.js?v=20260511a"></script>
 </body>
 </html>
